@@ -39,6 +39,8 @@ const blog = defineCollection({
       descricao: z.string(),
       capa: image(),
       capaAlt: z.string(),
+      /** Arte pronta para o story do Instagram (1080x1920). Sem ela, o site monta uma com o título e a capa. */
+      story: image().optional(),
       data: z.coerce.date(),
       autor: z.string(),
       /** Frase da caixa de contato no fim do post. Sem ela, vale "Vamos decolar juntos?". */

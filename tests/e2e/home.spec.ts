@@ -165,11 +165,17 @@ test.describe('Home: comportamento', () => {
         return { meio: Math.round(r.left + r.width / 2), alinhamento: getComputedStyle(el).textAlign };
       });
     const larguraUtil = await page.evaluate(() => document.documentElement.clientWidth);
-    for (const seletor of ['#sobre h2', '#sobre .lead', '#sobre .todos', '#blog h2', '#blog .grade', '#blog .item', '#blog .todos']) {
+    for (const seletor of ['#sobre h2', '#sobre .lead', '#sobre .todos', '#blog h2', '#blog .grade', '#blog .todos']) {
       await page.locator(seletor).first().scrollIntoViewIfNeeded();
       const { meio } = await centro(seletor);
       expect(Math.abs(meio - larguraUtil / 2), `${seletor} fora do centro`).toBeLessThanOrEqual(2);
     }
+    // Os cartões do Blog, juntos, ficam no meio (um só ou vários).
+    const cartoes = await page.locator('#blog .item').evaluateAll((els) => {
+      const r = els.map((e) => e.getBoundingClientRect());
+      return Math.round((Math.min(...r.map((x) => x.left)) + Math.max(...r.map((x) => x.right))) / 2);
+    });
+    expect(Math.abs(cartoes - larguraUtil / 2), '#blog .item fora do centro').toBeLessThanOrEqual(2);
     expect((await centro('#sobre h2')).alinhamento).toBe('center');
     expect((await centro('#blog h2')).alinhamento).toBe('center');
     expect((await centro('#contato h2')).alinhamento).toBe('center');

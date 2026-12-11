@@ -20,16 +20,18 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { titulo, descricao, capa, capaAlt, data, autor, chamada = 'Vamos decolar juntos?' } = entry.data;
+const { titulo, descricao, capa, capaAlt, story, data, autor, chamada = 'Vamos decolar juntos?' } = entry.data;
 const { Content } = await render(entry);
 const path = `/blog/${entry.id}/`;
 const url = canonicalUrl(path);
 const crumbs = [{ name: 'Blog', path: '/blog/' }, { name: titulo, path }];
 const minutos = Math.max(1, Math.round((entry.body ?? '').split(/\s+/).filter(Boolean).length / 200));
 const imagemOg = await getImage({ src: capa, width: 1200 });
-// Arte de story: o navegador desenha com estas imagens quando a pessoa toca em "Instagram".
-const capaStory = await getImage({ src: capa, width: 1080, format: 'jpg' });
-const logoStory = await getImage({ src: logo, width: 600, format: 'webp' });
+// Arte de story: com arte pronta (story no post), ela é usada como está; senão o navegador
+// desenha com estas imagens quando a pessoa toca em "Instagram".
+const arte = story ? await getImage({ src: story, width: 1080, format: 'jpg', quality: 90 }) : undefined;
+const capaStory = arte ? undefined : await getImage({ src: capa, width: 1080, format: 'jpg' });
+const logoStory = arte ? undefined : await getImage({ src: logo, width: 600, format: 'webp' });
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
@@ -86,8 +88,9 @@ const jsonLd = {
           data-story
           data-link={url}
           data-titulo={titulo}
-          data-capa={capaStory.src}
-          data-logo={logoStory.src}
+          data-arte={arte?.src}
+          data-capa={capaStory?.src}
+          data-logo={logoStory?.src}
           data-papel={papel.src}
           data-arquivo={`nuestra-${entry.id}.jpg`}
           aria-labelledby="story-t"
@@ -138,7 +141,7 @@ const jsonLd = {
   .meta { margin: 1.4rem 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.875rem; letter-spacing: 0.04em; color: #fff; }
 
   .capa { position: relative; z-index: 2; max-width: 56rem; margin: -2.75rem auto 0; padding: 0 1rem; }
-  .capa :global(img) { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0.75rem; box-shadow: 0 14px 30px rgba(1, 62, 80, 0.28); }
+  .capa :global(img) { width: 100%; height: auto; border-radius: 0.75rem; box-shadow: 0 14px 30px rgba(1, 62, 80, 0.28); }
 
   /* Texto */
   .papel { background: url('../../assets/papel.webp') center / 30rem var(--cream); margin-top: -6rem; padding: 8.5rem 1rem 4rem; }
@@ -155,6 +158,10 @@ const jsonLd = {
     font-size: clamp(1.35rem, 1.1rem + 1vw, 1.7rem); line-height: 1.3; color: var(--teal);
   }
   .corpo :global(h2) { margin: 2.25rem 0 0.75rem; font-weight: 800; font-size: 1.5rem; line-height: 1.2; }
+  /* Listas viram checklist: uma caixinha para marcar ao lado de cada item. */
+  .corpo :global(ul) { margin: 0 0 1.35rem; padding: 0; list-style: none; }
+  .corpo :global(li) { position: relative; margin: 0 0 0.6rem; padding-left: 2rem; line-height: 1.6; color: #1d4452; }
+  .corpo :global(li)::before { content: ''; position: absolute; left: 0.15rem; top: 0.38rem; width: 1rem; height: 1rem; border: 2px solid var(--orange); border-radius: 0.2rem; }
 
   .cta { margin: 3rem 0 2rem; padding: 2rem 1.5rem; border-radius: 1rem; background: var(--navy); color: #fff; text-align: center; }
   .cta::before { content: ''; display: block; width: 2.2rem; height: 3.2rem; margin: 0 auto 0.9rem; background: url('../../assets/balao-traco.png') center / contain no-repeat; }

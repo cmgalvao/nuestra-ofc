@@ -25,6 +25,13 @@ function cobrir(c: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y
   c.drawImage(img, (img.naturalWidth - sl) / 2, (img.naturalHeight - sa) / 2, sl, sa, x, y, l, a);
 }
 
+// Arte pronta (feita pela equipe): só vai para a tela, sem montar nada.
+export async function desenharArte(tela: HTMLCanvasElement, src: string) {
+  const arte = await carregar(src);
+  tela.getContext('2d')!.drawImage(arte, 0, 0, L, A);
+  tela.dataset.pronta = '';
+}
+
 export async function desenharStory(tela: HTMLCanvasElement, dados: DadosStory) {
   const [capa, logo, papel] = await Promise.all([dados.capa, dados.logo, dados.papel].map(carregar));
   await Promise.all([500, 600, 800].map((peso) => document.fonts.load(`${peso} 74px ${FONTE}`)));

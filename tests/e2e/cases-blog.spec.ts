@@ -49,13 +49,15 @@ test.describe('Blog com o primeiro post (build padrão)', () => {
     );
   });
 
-  test('lista o post, sem o aviso de vazio', async ({ page }) => {
+  test('lista os posts, do mais novo ao mais antigo, sem o aviso de vazio', async ({ page }) => {
     const main = page.locator('main');
     await expect(main.getByText(BLOG_VAZIO)).toHaveCount(0);
     const itens = main.locator('ul.posts li a.item');
-    await expect(itens).toHaveCount(1);
-    await expect(itens.first()).toHaveAttribute('href', '/blog/ninguem-controla-o-vento/');
-    await expect(itens.first()).toContainText('Ninguém controla o vento, mas dá pra escolher a altitude');
+    await expect(itens).toHaveCount(2);
+    await expect(itens.nth(0)).toHaveAttribute('href', '/blog/dezembro-decidir-marco/');
+    await expect(itens.nth(0)).toContainText('Dezembro é a melhor época para decidir março');
+    await expect(itens.nth(1)).toHaveAttribute('href', '/blog/ninguem-controla-o-vento/');
+    await expect(itens.nth(1)).toContainText('Ninguém controla o vento, mas dá pra escolher a altitude');
   });
 });
 
@@ -150,12 +152,40 @@ test.describe('Post: compartilhar no Instagram', () => {
   });
 });
 
+test.describe('Post com arte de story pronta', () => {
+  test('usa a arte da equipe, sem montar a capa, e baixa com o nome do post', async ({ page }, info) => {
+    test.skip(info.project.name === 'mobile', 'só computador');
+    await page.addInitScript(() => {
+      const w = window as unknown as { copiado?: string };
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t: string) => { w.copiado = t; } } });
+    });
+    await page.goto('/blog/dezembro-decidir-marco/');
+    await page.getByRole('button', { name: 'Instagram' }).click();
+    const janela = page.getByRole('dialog', { name: 'Leve este voo para o seu story' });
+    await expect(janela).toHaveAttribute('data-arte', /dezembro-decidir-marco-story/);
+    await expect(janela).not.toHaveAttribute('data-capa', /.+/);
+    await expect(janela.locator('canvas')).toHaveAttribute('data-pronta', '');
+    const baixar = page.getByRole('button', { name: 'Baixar a arte e copiar o link' });
+    await expect(baixar).toBeEnabled();
+    const [arquivo] = await Promise.all([page.waitForEvent('download'), baixar.click()]);
+    expect(arquivo.suggestedFilename()).toBe('nuestra-dezembro-decidir-marco.jpg');
+    expect(await page.evaluate(() => (window as unknown as { copiado?: string }).copiado)).toBe('https://agencianuestra.com.br/blog/dezembro-decidir-marco/');
+  });
+
+  test('o checklist aparece como lista de itens', async ({ page }) => {
+    await page.goto('/blog/dezembro-decidir-marco/');
+    await expect(page.locator('.corpo ul')).toHaveCount(4);
+    await expect(page.locator('.corpo li')).toHaveCount(12);
+  });
+});
+
 test('Home mostra o trecho do Blog e ainda não o de Cases', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#cases')).toHaveCount(0);
   await expect(page.locator('main a[href^="/cases/"]')).toHaveCount(0);
-  await expect(page.locator('#blog a.item')).toHaveCount(1);
-  await expect(page.locator('#blog a.item')).toHaveAttribute('href', '/blog/ninguem-controla-o-vento/');
+  await expect(page.locator('#blog a.item')).toHaveCount(2);
+  await expect(page.locator('#blog a.item').nth(0)).toHaveAttribute('href', '/blog/dezembro-decidir-marco/');
+  await expect(page.locator('#blog a.item').nth(1)).toHaveAttribute('href', '/blog/ninguem-controla-o-vento/');
 });
 
 test.describe('Cases vazio fica fora do Google (build padrão)', () => {

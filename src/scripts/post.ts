@@ -1,5 +1,5 @@
 // Página de post: botões "Copiar link" e "Instagram".
-import { desenharStory } from './story';
+import { desenharArte, desenharStory } from './story';
 
 document.querySelectorAll<HTMLButtonElement>('[data-copiar]').forEach((botao) => {
   botao.addEventListener('click', async () => {
@@ -16,7 +16,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-copiar]').forEach((botao) =>
 // O Instagram não aceita link vindo de site: copiamos o link e entregamos só a arte.
 const story = document.querySelector<HTMLDialogElement>('[data-story]');
 if (story) {
-  const { link, titulo, capa, logo, papel, arquivo: nome } = story.dataset as Record<string, string>;
+  const { link, titulo, arte: pronta, capa, logo, papel, arquivo: nome } = story.dataset as Record<string, string>;
   const tela = story.querySelector('canvas')!;
   const enviar = story.querySelector<HTMLButtonElement>('[data-enviar]')!;
   const aviso = story.querySelector<HTMLElement>('[data-aviso]')!;
@@ -26,7 +26,7 @@ if (story) {
   const peloMenu = () => !!arquivo && matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [arquivo] });
 
   const gerar = async () => {
-    await desenharStory(tela, { titulo, capa, logo, papel });
+    await (pronta ? desenharArte(tela, pronta) : desenharStory(tela, { titulo, capa, logo, papel }));
     const blob = await new Promise<Blob>((ok, erro) =>
       tela.toBlob((b) => (b ? ok(b) : erro(new Error('arte vazia'))), 'image/jpeg', 0.9));
     return new File([blob], nome, { type: 'image/jpeg' });
