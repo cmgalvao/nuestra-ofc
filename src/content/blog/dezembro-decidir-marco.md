@@ -2,7 +2,7 @@
 titulo: "Dezembro é a melhor época para decidir março"
 descricao: "Quem pilota balão decide quase tudo ainda no chão. Um checklist de dezembro para planejar 2027 antes de janeiro chegar."
 capa: ../../assets/blog/dezembro-decidir-marco.webp
-capaAlt: "Balão de ar quente ao lado de um calendário de março de 2027, sobre um céu alaranjado, com o texto \"Dezembro é a melhor época para decidir março\"."
+capaAlt: "Colagem com um calendário de mesa de março de 2027 sobre um céu alaranjado, à esquerda, e um balão de ar quente ao lado de flores em preto e branco, à direita, sobre fundo verde e papel de jornal rasgado."
 story: ../../assets/blog/dezembro-decidir-marco-story.webp
 data: 2026-12-11
 autor: "Marília Zabott"
